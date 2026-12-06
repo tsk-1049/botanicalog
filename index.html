@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BotanicaLog — DARK GUNMETAL EDITION</title>
+  <meta name="theme-color" content="#070809" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BotanicaLog" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22BotanicaLog%22%2C%22short_name%22%3A%22BotanicaLog%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23070809%22%2C%22theme_color%22%3A%22%23070809%22%7D" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#070809',
+            gunmetal: '#101215',
+            iron: '#181B20',
+            steel: '#262B33',
+            brass: '#C5A059',
+            copper: '#D47A46',
+            patina: '#4E8A78',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #070809;
+      color: #E2E5E9;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .iron-surface {
+      background: linear-gradient(145deg, #13161A 0%, #0D0F12 100%);
+      border: 1px solid #262B33;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .iron-card {
+      background: linear-gradient(160deg, #14171C 0%, #0E1013 100%);
+      border: 1px solid #242931;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+    .iron-card:active { transform: scale(0.992); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input, select, textarea {
+      background-color: #0A0C0E !important;
+      color: #E2E5E9 !important;
+      border-color: #2B313B !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: #C5A059 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-[#C5A059]/30 selection:text-white">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-[#070809]/95 backdrop-blur-md border-b border-[#1E2229]">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded bg-[#15181E] border border-[#2C323D] flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-[#C5A059]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22v-9M12 13C12 7 7 4 3 4c0 5 3 9 9 9ZM12 13c0-6 5-9 9-9 0 5-3 9-9 9Z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="font-mono text-sm font-bold tracking-wider text-white">BOTANICALOG</h1>
+            <span id="syncBadge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181C22] text-gray-400 border border-[#2A303A]">LOCAL</span>
+          </div>
+          <p id="headerStats" class="text-[11px] font-mono text-gray-400 truncate">0 株登録中 · 本日ケア対象 0株</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label for="coverInput" class="cursor-pointer px-2.5 py-1.5 rounded bg-[#15181E] hover:bg-[#1E232B] border border-[#2A303A] text-xs text-gray-300 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-[#C5A059]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span class="hidden sm:inline">カバー</span>
+        </label>
+        <input id="coverInput" type="file" accept="image/*" class="hidden" />
+
+        <button onclick="openBulkCareModal()" class="px-2.5 py-1.5 rounded bg-[#16221E] hover:bg-[#1D2E28] border border-[#2F5246] text-xs font-medium text-[#72C4AA] flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span>一括ケア</span>
+        </button>
+
+        <button onclick="openPlantModal()" class="px-3 py-1.5 rounded bg-[#C5A059] hover:bg-[#D4B068] text-[#070809] text-xs font-bold flex items-center gap-1 shadow">
+          <span>＋ 株登録</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- COVER BANNER -->
+    <div id="coverContainer" class="hidden max-w-3xl mx-auto px-4 pb-3">
+      <div class="relative h-32 sm:h-40 rounded-lg overflow-hidden border border-[#262B33]">
+        <img id="coverImage" src="" alt="Cover" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#070809] via-transparent to-transparent"></div>
+        <button onclick="removeCover()" class="absolute top-2 right-2 px-2 py-1 rounded bg-black/70 text-[11px] text-gray-300 border border-white/10">削除</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-3xl mx-auto px-4 pt-3">
+
+    <!-- TAB 1: COLLECTION -->
+    <section id="tabCollection" class="space-y-3">
+      <!-- Search & Sort Controls -->
+      <div class="flex flex-wrap gap-2">
+        <div class="relative flex-1 min-w-[180px]">
+          <input id="searchInput" type="text" placeholder="品種名・学名・タグ・メモ検索..." oninput="renderPlants()" class="w-full pl-8 pr-3 py-2 rounded-lg border text-xs" />
+          <svg class="w-3.5 h-3.5 text-gray-500 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <select id="sortSelect" onchange="renderPlants()" class="px-2.5 py-2 rounded-lg border text-xs">
+          <option value="custom">カスタム順</option>
+          <option value="wateringDue">水やり期限順</option>
+          <option value="priceDesc">購入金額が高い順</option>
+          <option value="dateDesc">お迎え日が新しい順</option>
+          <option value="nameAsc">名前順</option>
+        </select>
+        <button id="reorderToggleBtn" onclick="toggleReorderMode()" class="px-2.5 py-2 rounded-lg bg-[#14171C] border border-[#2A303A] text-xs text-gray-300 hover:border-[#C5A059]">
+          ⇅ 並び替え
+        </button>
+      </div>
+
+      <!-- Genre Filter Pills -->
+      <div id="genreTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Reorder Helper Banner -->
+      <div id="reorderBanner" class="hidden iron-surface rounded-lg p-2.5 flex items-center justify-between text-xs border-[#C5A059]/50">
+        <span class="text-[#C5A059]">並び替えモード中：カードの「↑」「↓」で順番を変更できます</span>
+        <button onclick="toggleReorderMode()" class="px-2.5 py-1 rounded bg-[#C5A059] text-black font-bold">完了</button>
+      </div>
+
+      <!-- Plant Cards Grid -->
+      <div id="plantList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 2: CARE LOG & SCHEDULE -->
+    <section id="tabCare" class="hidden space-y-4">
+      <div class="iron-surface rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#D47A46]"></span>
+            ケア予定・間隔アラート
+          </h2>
+          <button onclick="openBulkCareModal()" class="text-xs text-[#72C4AA] underline">一括記録をつける</button>
+        </div>
+        <div id="dueAlertList" class="space-y-2"></div>
+      </div>
+
+      <div class="iron-surface rounded-xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3">全株の最新お世話履歴</h2>
+        <div id="globalCareHistory" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANALYTICS / ASSET SUMMARY -->
+    <section id="tabStats" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div class="iron-surface rounded-xl p-3.5">
+          <p class="text-[11px] font-mono text-gray-400">TOTAL SPECIMENS</p>
+          <p id="statTotalCount" class="text-xl font-mono font-bold text-white mt-1">0 株</p>
+        </div>
+        <div class="iron-surface rounded-xl p-3.5">
+          <p class="text-[11px] font-mono text-gray-400">TOTAL INVESTMENT</p>
+          <p id="statTotalPrice" class="text-xl font-mono font-bold text-[#C5A059] mt-1">¥0</p>
+        </div>
+        <div class="iron-surface rounded-xl p-3.5 col-span-2 sm:col-span-1">
+          <p class="text-[11px] font-mono text-gray-400">AVERAGE UNIT PRICE</p>
+          <p id="statAvgPrice" class="text-xl font-mono font-bold text-gray-200 mt-1">¥0</p>
+        </div>
+      </div>
+
+      <div class="iron-surface rounded-xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3">ジャンル別 株数・購入金額集計</h2>
+        <div id="genreStatsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA & CLOUD SYNC -->
+    <section id="tabData" class="hidden space-y-4">
+      <!-- Cloud Sync Mode Switcher -->
+      <div class="iron-surface rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">クラウドデータ同期設定</h2>
+          <span id="cloudStatusText" class="text-[11px] font-mono text-gray-400">未連携</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-[#090A0C] border border-[#222730]">
+          <button id="modeGasBtn" onclick="setSyncMode('gas')" class="py-2 rounded-md text-xs font-bold transition">Googleドライブモード</button>
+          <button id="modeAccountBtn" onclick="setSyncMode('account')" class="py-2 rounded-md text-xs font-bold transition">Googleアカウントモード</button>
+        </div>
+
+        <!-- GAS Mode Panel -->
+        <div id="gasPanel" class="space-y-2.5 pt-1">
+          <p class="text-xs text-gray-400 leading-relaxed">
+            ご自身のGoogle Apps Script（GAS）ウェブアプリURLを設定すると、Googleドライブ上のJSONファイルと双方向同期できます（画像含む全データ対応）。
+          </p>
+          <div>
+            <label class="block text-[11px] font-mono text-gray-400 mb-1">GAS WEB APP URL</label>
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveCloudConfig()" class="px-3 py-2 rounded-lg bg-[#232832] hover:bg-[#2E3542] text-xs font-medium text-white">URL保存</button>
+            <button onclick="syncPushGas()" class="px-3 py-2 rounded-lg bg-[#C5A059] hover:bg-[#D4B068] text-xs font-bold text-black">ドライブへ保存（アップロード）</button>
+            <button onclick="syncPullGas()" class="px-3 py-2 rounded-lg bg-[#1A2D27] hover:bg-[#223B33] border border-[#325E50] text-xs font-bold text-[#7AD3B7]">ドライブから復元（ダウンロード）</button>
+          </div>
+          <details class="pt-2">
+            <summary class="text-[11px] text-[#C5A059] cursor-pointer">GAS側スクリプトコードを表示（初回セットアップ用）</summary>
+            <pre class="mt-2 p-2.5 rounded bg-[#070809] border border-[#242931] text-[10px] font-mono text-gray-300 overflow-x-auto select-all">const FILE_NAME = 'botanicalog_backup.json';
+function doGet() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  if (!files.hasNext()) return ContentService.createTextOutput(JSON.stringify({status:'empty'})).setMimeType(ContentService.MimeType.JSON);
+  const content = files.next().getBlob().getDataAsString();
+  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const data = e.postData.contents;
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  if (files.hasNext()) { files.next().setContent(data); }
+  else { DriveApp.createFile(FILE_NAME, data, MimeType.PLAIN_TEXT); }
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </details>
+        </div>
+
+        <!-- Google Account Mode Panel -->
+        <div id="accountPanel" class="hidden space-y-2.5 pt-1">
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Googleアカウントの識別子と同期エンドポイント（またはGoogle Identity連携）を紐付けて、複数端末間でコレクション状態を同期します。
+          </p>
+          <div>
+            <label class="block text-[11px] font-mono text-gray-400 mb-1">GOOGLE ACCOUNT EMAIL</label>
+            <input id="googleEmailInput" type="email" placeholder="example@gmail.com" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-gray-400 mb-1">SYNC ENDPOINT URL（任意・GAS共用可）</label>
+            <input id="accountSyncUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="saveCloudConfig()" class="px-3 py-2 rounded-lg bg-[#C5A059] text-xs font-bold text-black">アカウント設定を保存</button>
+            <button onclick="syncPushGas()" class="px-3 py-2 rounded-lg bg-[#232832] text-xs text-white">今すぐ同期送信</button>
+            <button onclick="syncPullGas()" class="px-3 py-2 rounded-lg bg-[#1A2D27] border border-[#325E50] text-xs text-[#7AD3B7]">クラウドから取得</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Local JSON Backup & Restore -->
+      <div class="iron-surface rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">端末ローカルバックアップ（JSON）</h2>
+        <p class="text-xs text-gray-400">全植物データ・成長アルバム写真・お世話履歴・設定を1つのJSONファイルに書き出します。</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-lg bg-[#222731] hover:bg-[#2C3340] border border-[#363E4D] text-xs font-medium text-white">
+            ↓ JSONバックアップ書き出し
+          </button>
+          <label class="cursor-pointer px-3.5 py-2 rounded-lg bg-[#16191F] hover:bg-[#1F242C] border border-[#2E3542] text-xs font-medium text-[#C5A059]">
+            ↑ JSONファイルから復元
+            <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0A0C0F]/95 backdrop-blur-md border-t border-[#1E2229]">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('Collection')" id="navCollection" class="flex flex-col items-center justify-center gap-1 text-[#C5A059]">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="text-[10px] font-medium">コレクション</span>
+      </button>
+      <button onclick="switchTab('Care')" id="navCare" class="flex flex-col items-center justify-center gap-1 text-gray-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        <span class="text-[10px] font-medium">お世話・予定</span>
+      </button>
+      <button onclick="switchTab('Stats')" id="navStats" class="flex flex-col items-center justify-center gap-1 text-gray-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="text-[10px] font-medium">資産・集計</span>
+      </button>
+      <button onclick="switchTab('Data')" id="navData" class="flex flex-col items-center justify-center gap-1 text-gray-500">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        <span class="text-[10px] font-medium">同期・データ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: ADD / EDIT PLANT -->
+  <div id="plantModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto iron-surface rounded-2xl p-5 my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#242931] pb-3">
+        <h3 id="plantModalTitle" class="text-base font-bold text-white">新規植物を登録</h3>
+        <button onclick="closePlantModal()" class="text-gray-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <input type="hidden" id="editPlantId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">品種名 / 株名 *</label>
+          <input id="fName" type="text" placeholder="例: パキポディウム グラキリス" class="w-full px-3 py-2 rounded-lg border text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">ジャンル</label>
+          <select id="fGenre" class="w-full px-3 py-2 rounded-lg border text-xs">
+            <option value="塊根植物">塊根植物</option>
+            <option value="アガベ">アガベ</option>
+            <option value="サボテン・多肉">サボテン・多肉</option>
+            <option value="観葉植物">観葉植物</option>
+            <option value="ビカクシダ・シダ">ビカクシダ・シダ</option>
+            <option value="実生・その他">実生・その他</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">学名 / クローン名</label>
+          <input id="fScientific" type="text" placeholder="例: Pachypodium gracilius" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">購入金額（円）</label>
+          <input id="fPrice" type="number" placeholder="0" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">お迎え日</label>
+          <input id="fAcquiredDate" type="date" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">購入店・入手元</label>
+          <input id="fSource" type="text" placeholder="例: Kanik / イベント" class="w-full px-3 py-2 rounded-lg border text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">水やり目安間隔（日）</label>
+          <input id="fWaterInterval" type="number" value="7" min="1" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">液肥・活力剤間隔（日）</label>
+          <input id="fFertInterval" type="number" value="14" min="1" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-gray-400 mb-1">鉢・用土・育成メモ</label>
+        <textarea id="fNotes" rows="2" placeholder="例: 三本線赤玉・日向・鹿沼・ゼオライト / 作家鉢" class="w-full px-3 py-2 rounded-lg border text-xs"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-gray-400 mb-1">メイン写真（EXIF撮影日を自動取得）</label>
+        <input id="fPhotoInput" type="file" accept="image/*" class="w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-[#232832] file:text-white" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#242931]">
+        <button onclick="closePlantModal()" class="px-4 py-2 rounded-lg bg-[#1A1E24] text-xs text-gray-300">キャンセル</button>
+        <button onclick="savePlant()" class="px-4 py-2 rounded-lg bg-[#C5A059] text-xs font-bold text-black">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLANT DETAIL & EXIF ALBUM -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-5">
+    <div class="max-w-2xl mx-auto iron-surface rounded-2xl overflow-hidden my-4">
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK CARE -->
+  <div id="bulkCareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto iron-surface rounded-2xl p-5 my-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#242931] pb-3">
+        <h3 class="text-base font-bold text-white">一括お世話記録</h3>
+        <button onclick="closeBulkCareModal()" class="text-gray-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">日付</label>
+          <input id="bulkDate" type="date" class="w-full px-3 py-2 rounded-lg border text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-400 mb-1">ケア種別</label>
+          <select id="bulkType" class="w-full px-3 py-2 rounded-lg border text-xs">
+            <option value="水やり">💧 水やり</option>
+            <option value="活力剤">🧪 活力剤（メネデール/リキダス）</option>
+            <option value="液肥">🌱 液肥（ハイポネックス等）</option>
+            <option value="薬剤散布">🛡️ 殺虫・殺菌剤散布</option>
+            <option value="植え替え">🪴 植え替え・鉢増し</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] text-gray-400 mb-1">メモ（任意）</label>
+        <input id="bulkMemo" type="text" placeholder="例: メネデール100倍希釈 / 鉢底から流れるまで" class="w-full px-3 py-2 rounded-lg border text-xs" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] text-gray-400">対象株を選択</span>
+          <div class="space-x-2 text-[11px]">
+            <button type="button" onclick="selectAllBulk(true)" class="text-[#C5A059]">全選択</button>
+            <button type="button" onclick="selectAllBulk(false)" class="text-gray-400">全解除</button>
+          </div>
+        </div>
+        <div id="bulkPlantCheckboxes" class="max-h-56 overflow-y-auto space-y-1.5 p-2 rounded-lg bg-[#090B0D] border border-[#222730]"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#242931]">
+        <button onclick="closeBulkCareModal()" class="px-4 py-2 rounded-lg bg-[#1A1E24] text-xs text-gray-300">キャンセル</button>
+        <button onclick="submitBulkCare()" class="px-4 py-2 rounded-lg bg-[#4E8A78] text-xs font-bold text-white">選択株に記録する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1C2129] border border-[#C5A059] text-xs text-white shadow-lg"></div>
+
+  <script>
+    // ==========================================
+    // INDEXEDDB STORAGE ENGINE (LARGE PHOTO SAFE)
+    // ==========================================
+    const DB_NAME = 'BotanicaLogGunmetalDB';
+    const DB_VERSION = 1;
+    let db = null;
+
+    let appState = {
+      plants: [],
+      coverImage: '',
+      syncConfig: {
+        mode: 'gas',
+        gasUrl: '',
+        googleEmail: '',
+        accountSyncUrl: ''
+      }
+    };
+
+    let currentGenre = 'すべて';
+    let reorderMode = false;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('state')) {
+            database.createObjectStore('state');
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function saveState() {
+      return new Promise((resolve) => {
+        if (!db) return resolve();
+        const tx = db.transaction('state', 'readwrite');
+        tx.objectStore('state').put(appState, 'main');
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function loadState() {
+      return new Promise((resolve) => {
+        if (!db) return resolve();
+        const tx = db.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get('main');
+        req.onsuccess = () => {
+          if (req.result) {
+            appState = {
+              ...appState,
+              ...req.result,
+              syncConfig: { ...appState.syncConfig, ...(req.result.syncConfig || {}) }
+            };
+          }
+          resolve();
+        };
+        req.onerror = () => resolve();
+      });
+    }
+
+    // ==========================================
+    // IMAGE COMPRESSION & EXIF DATE EXTRACTION
+    // ==========================================
+    function processImageFile(file) {
+      return new Promise((resolve) => {
+        let exifDate = '';
+        try {
+          EXIF.getData(file, function () {
+            const raw = EXIF.getTag(this, 'DateTimeOriginal') || EXIF.getTag(this, 'DateTime');
+            if (raw) {
+              // Format "YYYY:MM:DD HH:MM:SS" -> "YYYY-MM-DD"
+              const parts = raw.split(' ')[0].split(':');
+              if (parts.length === 3) exifDate = `${parts[0]}-${parts[1]}-${parts[2]}`;
+            }
+          });
+        } catch (err) {}
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_SIZE = 1080;
+            let w = img.width;
+            let h = img.height;
+            if (w > MAX_SIZE || h > MAX_SIZE) {
+              if (w > h) { h = Math.round((h * MAX_SIZE) / w); w = MAX_SIZE; }
+              else { w = Math.round((w * MAX_SIZE) / h); h = MAX_SIZE; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const fallbackDate = exifDate || new Date(file.lastModified || Date.now()).toISOString().slice(0, 10);
+            resolve({ dataUrl, date: fallbackDate });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==========================================
+    // UTILITIES
+    // ==========================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function daysBetween(dateStr1, dateStr2) {
+      if (!dateStr1 || !dateStr2) return null;
+      const d1 = new Date(dateStr1 + 'T00:00:00');
+      const d2 = new Date(dateStr2 + 'T00:00:00');
+      return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    function getLastCareDate(plant, type) {
+      const logs = (plant.careLogs || []).filter(l => l.type === type);
+      if (!logs.length) return null;
+      logs.sort((a, b) => b.date.localeCompare(a.date));
+      return logs[0].date;
+    }
+
+    function getWaterStatus(plant) {
+      const lastWater = getLastCareDate(plant, '水やり');
+      const interval = Number(plant.waterInterval) || 7;
+      if (!lastWater) return { label: '水やり未記録', due: true, daysLeft: 0 };
+      const elapsed = daysBetween(lastWater, todayStr());
+      const left = interval - elapsed;
+      if (left <= 0) return { label: `水やり期限 (${Math.abs(left)}日超過)`, due: true, daysLeft: left };
+      return { label: `次回水やりまで ${left}日`, due: false, daysLeft: left };
+    }
+
+    // ==========================================
+    // RENDERING: GENRES & PLANT LIST
+    // ==========================================
+    function renderGenres() {
+      const baseGenres = ['すべて', '塊根植物', 'アガベ', 'サボテン・多肉', '観葉植物', 'ビカクシダ・シダ', '実生・その他'];
+      const dynamicGenres = [...new Set(appState.plants.map(p => p.genre).filter(Boolean))];
+      const all = [...new Set([...baseGenres, ...dynamicGenres])];
+
+      const container = document.getElementById('genreTabs');
+      container.innerHTML = all.map(g => {
+        const count = g === 'すべて' ? appState.plants.length : appState.plants.filter(p => p.genre === g).length;
+        const active = currentGenre === g;
+        return `<button onclick="setGenre('${g}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+          active
+            ? 'bg-[#C5A059] text-black border-[#C5A059] font-bold'
+            : 'bg-[#12151A] text-gray-400 border-[#252A33] hover:text-white'
+        }">${g} <span class="font-mono text-[10px] opacity-80">${count}</span></button>`;
+      }).join('');
+    }
+
+    function setGenre(g) {
+      currentGenre = g;
+      renderGenres();
+      renderPlants();
+    }
+
+    function toggleReorderMode() {
+      reorderMode = !reorderMode;
+      document.getElementById('reorderBanner').classList.toggle('hidden', !reorderMode);
+      if (reorderMode) document.getElementById('sortSelect').value = 'custom';
+      renderPlants();
+    }
+
+    function movePlant(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= appState.plants.length) return;
+      const temp = appState.plants[index];
+      appState.plants[index] = appState.plants[target];
+      appState.plants[target] = temp;
+      saveState();
+      renderPlants();
+    }
+
+    function renderPlants() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let list = appState.plants.map((p, idx) => ({ ...p, _origIdx: idx }));
+
+      if (currentGenre !== 'すべて') {
+        list = list.filter(p => p.genre === currentGenre);
+      }
+      if (q) {
+        list = list.filter(p =>
+          (p.name || '').toLowerCase().includes(q) ||
+          (p.scientific || '').toLowerCase().includes(q) ||
+          (p.notes || '').toLowerCase().includes(q) ||
+          (p.source || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (sortBy === 'wateringDue') {
+        list.sort((a, b) => getWaterStatus(a).daysLeft - getWaterStatus(b).daysLeft);
+      } else if (sortBy === 'priceDesc') {
+        list.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else if (sortBy === 'dateDesc') {
+        list.sort((a, b) => (b.acquiredDate || '').localeCompare(a.acquiredDate || ''));
+      } else if (sortBy === 'nameAsc') {
+        list.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ja'));
+      }
+
+      // Header summary
+      const dueCount = appState.plants.filter(p => getWaterStatus(p).due).length;
+      document.getElementById('headerStats').textContent = `${appState.plants.length} 株登録中 · 水やり推奨 ${dueCount}株`;
+
+      const container = document.getElementById('plantList');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="col-span-full iron-surface rounded-xl p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-gray-300">該当する株がありません</p>
+            <p class="text-xs text-gray-500">右上の「＋ 株登録」または「同期・データ」タブからバックアップを復元できます。</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(plant => {
+        const photos = [...(plant.photos || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const thumb = photos[0]?.dataUrl || '';
+        const water = getWaterStatus(plant);
+        const lastFert = getLastCareDate(plant, '活力剤') || getLastCareDate(plant, '液肥');
+
+        return `
+        <div class="iron-card rounded-xl overflow-hidden flex flex-col justify-between">
+          <div onclick="openDetailModal('${plant.id}')" class="cursor-pointer">
+            <div class="relative h-44 bg-[#0B0D10] overflow-hidden">
+              ${thumb
+                ? `<img src="${thumb}" class="w-full h-full object-cover" loading="lazy" />`
+                : `<div class="w-full h-full flex items-center justify-center text-gray-600 text-xs font-mono">NO PHOTO</div>`
+              }
+              <div class="absolute inset-0 bg-gradient-to-t from-[#0E1013] via-transparent to-transparent"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/75 border border-white/10 text-[10px] text-gray-300">${plant.genre || '未分類'}</span>
+              ${plant.price ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/75 font-mono text-[10px] text-[#C5A059]">¥${Number(plant.price).toLocaleString()}</span>` : ''}
+              <div class="absolute bottom-2 left-3 right-3">
+                <h3 class="text-sm font-bold text-white truncate">${plant.name}</h3>
+                ${plant.scientific ? `<p class="text-[11px] font-mono text-gray-400 truncate">${plant.scientific}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="${water.due ? 'text-[#D47A46] font-bold' : 'text-[#72C4AA]'}">💧 ${water.label}</span>
+                <span class="text-gray-500">📷 ${photos.length}枚</span>
+              </div>
+              <div class="text-[11px] text-gray-400 flex items-center justify-between">
+                <span>活力/液肥: ${lastFert || '未記録'}</span>
+                <span>${plant.acquiredDate ? `迎: ${plant.acquiredDate}` : ''}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-3 pb-3 pt-1 flex items-center justify-between gap-1.5 border-t border-[#1D2128]">
+            ${reorderMode ? `
+              <div class="flex items-center gap-1 w-full">
+                <button onclick="movePlant(${plant._origIdx}, -1)" class="flex-1 py-1.5 rounded bg-[#222731] text-xs text-white">↑ 上へ</button>
+                <button onclick="movePlant(${plant._origIdx}, 1)" class="flex-1 py-1.5 rounded bg-[#222731] text-xs text-white">↓ 下へ</button>
+              </div>
+            ` : `
+              <button onclick="quickWater('${plant.id}')" class="flex-1 py-1.5 rounded bg-[#152420] hover:bg-[#1C302B] border border-[#2B4D42] text-[11px] font-medium text-[#7AD3B7]">
+                💧 今日水やり
+              </button>
+              <button onclick="openDetailModal('${plant.id}')" class="px-2.5 py-1.5 rounded bg-[#191D24] hover:bg-[#232832] text-[11px] text-gray-300">
+                詳細・アルバム
+              </button>
+            `}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==========================================
+    // QUICK CARE & PLANT CRUD
+    // ==========================================
+    async function quickWater(plantId) {
+      const plant = appState.plants.find(p => p.id === plantId);
+      if (!plant) return;
+      plant.careLogs = plant.careLogs || [];
+      plant.careLogs.unshift({
+        id: 'care_' + Date.now(),
+        date: todayStr(),
+        type: '水やり',
+        memo: 'ワンタップ記録'
+      });
+      await saveState();
+      renderPlants();
+      showToast(`${plant.name} に水やりを記録しました`);
+    }
+
+    function openPlantModal(plantId = null) {
+      const modal = document.getElementById('plantModal');
+      document.getElementById('editPlantId').value = plantId || '';
+      document.getElementById('fPhotoInput').value = '';
+
+      if (plantId) {
+        const p = appState.plants.find(x => x.id === plantId);
+        document.getElementById('plantModalTitle').textContent = '株情報を編集';
+        document.getElementById('fName').value = p.name || '';
+        document.getElementById('fGenre').value = p.genre || '塊根植物';
+        document.getElementById('fScientific').value = p.scientific || '';
+        document.getElementById('fPrice').value = p.price || '';
+        document.getElementById('fAcquiredDate').value = p.acquiredDate || '';
+        document.getElementById('fSource').value = p.source || '';
+        document.getElementById('fWaterInterval').value = p.waterInterval || 7;
+        document.getElementById('fFertInterval').value = p.fertInterval || 14;
+        document.getElementById('fNotes').value = p.notes || '';
+      } else {
+        document.getElementById('plantModalTitle').textContent = '新規植物を登録';
+        document.getElementById('fName').value = '';
+        document.getElementById('fGenre').value = currentGenre !== 'すべて' ? currentGenre : '塊根植物';
+        document.getElementById('fScientific').value = '';
+        document.getElementById('fPrice').value = '';
+        document.getElementById('fAcquiredDate').value = todayStr();
+        document.getElementById('fSource').value = '';
+        document.getElementById('fWaterInterval').value = 7;
+        document.getElementById('fFertInterval').value = 14;
+        document.getElementById('fNotes').value = '';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closePlantModal() {
+      document.getElementById('plantModal').classList.add('hidden');
+    }
+
+    async function savePlant() {
+      const name = document.getElementById('fName').value.trim();
+      if (!name) return showToast('品種名を入力してください');
+
+      const editId = document.getElementById('editPlantId').value;
+      const file = document.getElementById('fPhotoInput').files[0];
+      let newPhoto = null;
+      if (file) {
+        const processed = await processImageFile(file);
+        newPhoto = {
+          id: 'ph_' + Date.now(),
+          date: processed.date,
+          dataUrl: processed.dataUrl,
+          caption: '登録時写真'
+        };
+      }
+
+      if (editId) {
+        const p = appState.plants.find(x => x.id === editId);
+        p.name = name;
+        p.genre = document.getElementById('fGenre').value;
+        p.scientific = document.getElementById('fScientific').value.trim();
+        p.price = Number(document.getElementById('fPrice').value) || 0;
+        p.acquiredDate = document.getElementById('fAcquiredDate').value;
+        p.source = document.getElementById('fSource').value.trim();
+        p.waterInterval = Number(document.getElementById('fWaterInterval').value) || 7;
+        p.fertInterval = Number(document.getElementById('fFertInterval').value) || 14;
+        p.notes = document.getElementById('fNotes').value.trim();
+        if (newPhoto) {
+          p.photos = p.photos || [];
+          p.photos.push(newPhoto);
+        }
+      } else {
+        appState.plants.unshift({
+          id: 'pl_' + Date.now(),
+          name,
+          genre: document.getElementById('fGenre').value,
+          scientific: document.getElementById('fScientific').value.trim(),
+          price: Number(document.getElementById('fPrice').value) || 0,
+          acquiredDate: document.getElementById('fAcquiredDate').value,
+          source: document.getElementById('fSource').value.trim(),
+          waterInterval: Number(document.getElementById('fWaterInterval').value) || 7,
+          fertInterval: Number(document.getElementById('fFertInterval').value) || 14,
+          notes: document.getElementById('fNotes').value.trim(),
+          photos: newPhoto ? [newPhoto] : [],
+          careLogs: []
+        });
+      }
+
+      await saveState();
+      closePlantModal();
+      renderGenres();
+      renderPlants();
+      if (editId && !document.getElementById('detailModal').classList.contains('hidden')) {
+        openDetailModal(editId);
+      }
+      showToast('保存しました');
+    }
+
+    async function deletePlant(plantId) {
+      if (!confirm('この株のデータを削除しますか？')) return;
+      appState.plants = appState.plants.filter(p => p.id !== plantId);
+      await saveState();
+      closeDetailModal();
+      renderGenres();
+      renderPlants();
+      showToast('削除しました');
+    }
+
+    // ==========================================
+    // DETAIL MODAL (EXIF ALBUM & INDIVIDUAL CARE)
+    // ==========================================
+    function openDetailModal(plantId) {
+      const p = appState.plants.find(x => x.id === plantId);
+      if (!p) return;
+
+      const photos = [...(p.photos || [])].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const logs = [...(p.careLogs || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const html = `
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b border-[#242931] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#1B2028] text-[10px] text-[#C5A059] border border-[#2E3542]">${p.genre}</span>
+                ${p.price ? `<span class="font-mono text-xs text-gray-300">¥${Number(p.price).toLocaleString()}</span>` : ''}
+              </div>
+              <h3 class="text-lg font-bold text-white mt-1">${p.name}</h3>
+              ${p.scientific ? `<p class="text-xs font-mono text-gray-400">${p.scientific}</p>` : ''}
+            </div>
+            <button onclick="closeDetailModal()" class="text-gray-400 hover:text-white text-xl px-2">✕</button>
+          </div>
+
+          <!-- Meta Info -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs bg-[#0A0C0E] p-3 rounded-xl border border-[#1E232B]">
+            <div><span class="text-gray-500 block text-[10px]">お迎え日</span><span class="font-mono">${p.acquiredDate || '-'}</span></div>
+            <div><span class="text-gray-500 block text-[10px]">入手元</span><span>${p.source || '-'}</span></div>
+            <div><span class="text-gray-500 block text-[10px]">水やり/液肥間隔</span><span class="font-mono">${p.waterInterval || 7}日 / ${p.fertInterval || 14}日</span></div>
+            ${p.notes ? `<div class="col-span-full pt-1 border-t border-[#1A1E26] text-gray-300">${p.notes}</div>` : ''}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-2">
+            <label class="cursor-pointer px-3 py-2 rounded-lg bg-[#C5A059] text-black text-xs font-bold flex items-center gap-1.5">
+              <span>📷 成長写真を追加（EXIF自動順）</span>
+              <input type="file" accept="image/*" multiple onchange="addPhotosToPlant('${p.id}', event)" class="hidden" />
+            </label>
+            <button onclick="openPlantModal('${p.id}')" class="px-3 py-2 rounded-lg bg-[#1F242D] text-xs text-white">編集</button>
+            <button onclick="deletePlant('${p.id}')" class="px-3 py-2 rounded-lg bg-[#2A1618] text-xs text-red-400 ml-auto">削除</button>
+          </div>
+
+          <!-- EXIF Chronological Album -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold text-gray-300 flex items-center justify-between">
+              <span>成長記録タイムライン（撮影日昇順）</span>
+              <span class="font-mono text-[11px] text-gray-500">${photos.length} 枚</span>
+            </h4>
+            ${photos.length ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${photos.map(ph => `
+                  <div class="rounded-lg overflow-hidden bg-[#0A0C0E] border border-[#252A33] group relative">
+                    <img src="${ph.dataUrl}" class="w-full h-36 object-cover" />
+                    <div class="p-1.5 flex items-center justify-between text-[10px] font-mono text-gray-300">
+                      <span>${ph.date || '日付不明'}</span>
+                      <button onclick="deletePhoto('${p.id}', '${ph.id}')" class="text-red-400 hover:underline">削除</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-gray-500 py-4 text-center bg-[#0A0C0E] rounded-lg">まだ写真が登録されていません</p>`}
+          </div>
+
+          <!-- Individual Care Log Entry -->
+          <div class="space-y-2 pt-2 border-t border-[#242931]">
+            <h4 class="text-xs font-bold text-gray-300">個別お世話記録を追加</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <input id="indCareDate" type="date" value="${todayStr()}" class="px-2.5 py-1.5 rounded border text-xs font-mono" />
+              <select id="indCareType" class="px-2.5 py-1.5 rounded border text-xs">
+                <option value="水やり">💧 水やり</option>
+                <option value="活力剤">🧪 活力剤</option>
+                <option value="液肥">🌱 液肥</option>
+                <option value="薬剤散布">🛡️ 薬剤散布</option>
+                <option value="植え替え">🪴 植え替え</option>
+              </select>
+              <input id="indCareMemo" type="text" placeholder="メモ（任意）" class="flex-1 min-w-[120px] px-2.5 py-1.5 rounded border text-xs" />
+              <button onclick="addIndividualCare('${p.id}')" class="px-3 py-1.5 rounded bg-[#4E8A78] text-xs font-bold text-white">追加</button>
+            </div>
+
+            <div class="space-y-1.5 max-h-44 overflow-y-auto pt-1">
+              ${logs.length ? logs.map(l => `
+                <div class="flex items-center justify-between text-xs bg-[#0A0C0E] px-3 py-2 rounded border border-[#1E222A]">
+                  <div>
+                    <span class="font-mono text-gray-400 mr-2">${l.date}</span>
+                    <span class="font-bold text-gray-200">${l.type}</span>
+                    ${l.memo ? `<span class="text-gray-400 ml-2">${l.memo}</span>` : ''}
+                  </div>
+                  <button onclick="deleteCareLog('${p.id}', '${l.id}')" class="text-[11px] text-gray-500 hover:text-red-400">✕</button>
+                </div>
+              `).join('') : `<p class="text-xs text-gray-500">履歴なし</p>`}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('detailContent').innerHTML = html;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    async function addPhotosToPlant(plantId, event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const p = appState.plants.find(x => x.id === plantId);
+      if (!p) return;
+      p.photos = p.photos || [];
+      for (const f of files) {
+        const processed = await processImageFile(f);
+        p.photos.push({
+          id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: processed.date,
+          dataUrl: processed.dataUrl
+        });
+      }
+      await saveState();
+      openDetailModal(plantId);
+      renderPlants();
+      showToast(`${files.length}枚の写真を追加しました`);
+    }
+
+    async function deletePhoto(plantId, photoId) {
+      const p = appState.plants.find(x => x.id === plantId);
+      if (!p) return;
+      p.photos = (p.photos || []).filter(ph => ph.id !== photoId);
+      await saveState();
+      openDetailModal(plantId);
+      renderPlants();
+    }
+
+    async function addIndividualCare(plantId) {
+      const p = appState.plants.find(x => x.id === plantId);
+      if (!p) return;
+      p.careLogs = p.careLogs || [];
+      p.careLogs.unshift({
+        id: 'care_' + Date.now(),
+        date: document.getElementById('indCareDate').value || todayStr(),
+        type: document.getElementById('indCareType').value,
+        memo: document.getElementById('indCareMemo').value.trim()
+      });
+      await saveState();
+      openDetailModal(plantId);
+      renderPlants();
+      showToast('お世話記録を追加しました');
+    }
+
+    async function deleteCareLog(plantId, logId) {
+      const p = appState.plants.find(x => x.id === plantId);
+      if (!p) return;
+      p.careLogs = (p.careLogs || []).filter(l => l.id !== logId);
+      await saveState();
+      openDetailModal(plantId);
+      renderPlants();
+    }
+
+    // ==========================================
+    // BULK CARE MODAL
+    // ==========================================
+    function openBulkCareModal() {
+      document.getElementById('bulkDate').value = todayStr();
+      document.getElementById('bulkMemo').value = '';
+      const box = document.getElementById('bulkPlantCheckboxes');
+      box.innerHTML = appState.plants.map(p => `
+        <label class="flex items-center gap-2.5 p-1.5 rounded hover:bg-[#14181F] cursor-pointer text-xs">
+          <input type="checkbox" value="${p.id}" class="bulk-plant-cb accent-[#C5A059]" checked />
+          <span class="text-white font-medium flex-1 truncate">${p.name}</span>
+          <span class="text-[10px] text-gray-500">${p.genre}</span>
+        </label>
+      `).join('') || '<p class="text-xs text-gray-500 p-2">登録された株がありません</p>';
+      document.getElementById('bulkCareModal').classList.remove('hidden');
+    }
+
+    function closeBulkCareModal() {
+      document.getElementById('bulkCareModal').classList.add('hidden');
+    }
+
+    function selectAllBulk(checked) {
+      document.querySelectorAll('.bulk-plant-cb').forEach(cb => cb.checked = checked);
+    }
+
+    async function submitBulkCare() {
+      const ids = Array.from(document.querySelectorAll('.bulk-plant-cb:checked')).map(cb => cb.value);
+      if (!ids.length) return showToast('対象株を選択してください');
+      const date = document.getElementById('bulkDate').value || todayStr();
+      const type = document.getElementById('bulkType').value;
+      const memo = document.getElementById('bulkMemo').value.trim();
+
+      ids.forEach(id => {
+        const p = appState.plants.find(x => x.id === id);
+        if (p) {
+          p.careLogs = p.careLogs || [];
+          p.careLogs.unshift({
+            id: 'care_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            date, type, memo
+          });
+        }
+      });
+
+      await saveState();
+      closeBulkCareModal();
+      renderPlants();
+      renderCareTab();
+      showToast(`${ids.length}株に「${type}」を一括記録しました`);
+    }
+
+    // ==========================================
+    // CARE TAB & STATS TAB RENDERING
+    // ==========================================
+    function renderCareTab() {
+      const dueList = document.getElementById('dueAlertList');
+      const alerts = appState.plants.map(p => ({ p, status: getWaterStatus(p) })).filter(x => x.status.due);
+
+      dueList.innerHTML = alerts.length ? alerts.map(({ p, status }) => `
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-[#171312] border border-[#4D2E22]">
+          <div>
+            <p class="text-xs font-bold text-white">${p.name}</p>
+            <p class="text-[11px] font-mono text-[#D47A46]">${status.label}</p>
+          </div>
+          <button onclick="quickWater('${p.id}'); renderCareTab();" class="px-3 py-1.5 rounded bg-[#D47A46] text-black text-xs font-bold">水やり完了</button>
+        </div>
+      `).join('') : '<p class="text-xs text-gray-400">現在水やり期限を迎えている株はありません。</p>';
+
+      const allLogs = [];
+      appState.plants.forEach(p => {
+        (p.careLogs || []).forEach(l => allLogs.push({ ...l, plantName: p.name }));
+      });
+      allLogs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('globalCareHistory').innerHTML = allLogs.length ? allLogs.slice(0, 60).map(l => `
+        <div class="flex items-center justify-between text-xs p-2.5 rounded-lg bg-[#0B0D10] border border-[#1E232B]">
+          <div>
+            <span class="font-mono text-gray-400 mr-2">${l.date}</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#191E26] text-[#C5A059] text-[10px] mr-1.5">${l.type}</span>
+            <span class="font-bold text-white">${l.plantName}</span>
+            ${l.memo ? `<span class="text-gray-400 ml-1.5">- ${l.memo}</span>` : ''}
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-gray-500">まだお世話履歴がありません。</p>';
+    }
+
+    function renderStatsTab() {
+      const totalCount = appState.plants.length;
+      const totalPrice = appState.plants.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+      const avgPrice = totalCount ? Math.round(totalPrice / totalCount) : 0;
+
+      document.getElementById('statTotalCount').textContent = `${totalCount} 株`;
+      document.getElementById('statTotalPrice').textContent = `¥${totalPrice.toLocaleString()}`;
+      document.getElementById('statAvgPrice').textContent = `¥${avgPrice.toLocaleString()}`;
+
+      const byGenre = {};
+      appState.plants.forEach(p => {
+        const g = p.genre || '未分類';
+        if (!byGenre[g]) byGenre[g] = { count: 0, price: 0 };
+        byGenre[g].count += 1;
+        byGenre[g].price += (Number(p.price) || 0);
+      });
+
+      const entries = Object.entries(byGenre).sort((a, b) => b[1].price - a[1].price);
+      document.getElementById('genreStatsList').innerHTML = entries.length ? entries.map(([g, stat]) => {
+        const pct = totalPrice > 0 ? Math.round((stat.price / totalPrice) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-200 font-medium">${g}（${stat.count}株）</span>
+              <span class="font-mono text-[#C5A059]">¥${stat.price.toLocaleString()} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#0A0C0E] overflow-hidden">
+              <div class="h-full bg-[#C5A059]" style="width: ${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('') : '<p class="text-xs text-gray-500">データがありません。</p>';
+    }
+
+    // ==========================================
+    // COVER IMAGE
+    // ==========================================
+    document.getElementById('coverInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const res = await processImageFile(file);
+      appState.coverImage = res.dataUrl;
+      await saveState();
+      applyCover();
+      showToast('カバー画像を更新しました');
+    });
+
+    function applyCover() {
+      const container = document.getElementById('coverContainer');
+      const img = document.getElementById('coverImage');
+      if (appState.coverImage) {
+        img.src = appState.coverImage;
+        container.classList.remove('hidden');
+      } else {
+        container.classList.add('hidden');
+      }
+    }
+
+    async function removeCover() {
+      appState.coverImage = '';
+      await saveState();
+      applyCover();
+    }
+
+    // ==========================================
+    // CLOUD SYNC (GOOGLE DRIVE GAS & ACCOUNT MODE) & JSON
+    // ==========================================
+    function setSyncMode(mode) {
+      appState.syncConfig.mode = mode;
+      const isGas = mode === 'gas';
+      document.getElementById('gasPanel').classList.toggle('hidden', !isGas);
+      document.getElementById('accountPanel').classList.toggle('hidden', isGas);
+
+      document.getElementById('modeGasBtn').className = isGas
+        ? 'py-2 rounded-md text-xs font-bold bg-[#C5A059] text-black'
+        : 'py-2 rounded-md text-xs font-bold text-gray-400';
+      document.getElementById('modeAccountBtn').className = !isGas
+        ? 'py-2 rounded-md text-xs font-bold bg-[#C5A059] text-black'
+        : 'py-2 rounded-md text-xs font-bold text-gray-400';
+    }
+
+    function loadCloudConfigUI() {
+      const cfg = appState.syncConfig;
+      document.getElementById('gasUrlInput').value = cfg.gasUrl || '';
+      document.getElementById('googleEmailInput').value = cfg.googleEmail || '';
+      document.getElementById('accountSyncUrlInput').value = cfg.accountSyncUrl || '';
+      setSyncMode(cfg.mode || 'gas');
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge() {
+      const cfg = appState.syncConfig;
+      const badge = document.getElementById('syncBadge');
+      const statusText = document.getElementById('cloudStatusText');
+      if (cfg.mode === 'gas' && cfg.gasUrl) {
+        badge.textContent = 'G-DRIVE';
+        badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#162721] text-[#7AD3B7] border border-[#2F5B4D]';
+        statusText.textContent = 'Googleドライブ GAS設定済';
+      } else if (cfg.mode === 'account' && cfg.googleEmail) {
+        badge.textContent = 'G-ACCOUNT';
+        badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#262014] text-[#C5A059] border border-[#524326]';
+        statusText.textContent = cfg.googleEmail;
+      } else {
+        badge.textContent = 'LOCAL';
+        badge.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#181C22] text-gray-400 border border-[#2A303A]';
+        statusText.textContent = '端末内保存のみ';
+      }
+    }
+
+    async function saveCloudConfig() {
+      appState.syncConfig.gasUrl = document.getElementById('gasUrlInput').value.trim();
+      appState.syncConfig.googleEmail = document.getElementById('googleEmailInput').value.trim();
+      appState.syncConfig.accountSyncUrl = document.getElementById('accountSyncUrlInput').value.trim();
+      await saveState();
+      updateSyncBadge();
+      showToast('同期設定を保存しました');
+    }
+
+    function getActiveEndpoint() {
+      const cfg = appState.syncConfig;
+      return cfg.mode === 'gas' ? cfg.gasUrl : (cfg.accountSyncUrl || cfg.gasUrl);
+    }
+
+    async function syncPushGas() {
+      const url = getActiveEndpoint();
+      if (!url) return showToast('先にGASウェブアプリURLを設定してください');
+      try {
+        showToast('Googleドライブへ送信中...');
+        const payload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          account: appState.syncConfig.googleEmail || '',
+          plants: appState.plants,
+          coverImage: appState.coverImage
+        });
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: payload
+        });
+        showToast('Googleドライブへ保存リクエストを送信しました');
+      } catch (err) {
+        showToast('送信エラー: ' + err.message);
+      }
+    }
+
+    async function syncPullGas() {
+      const url = getActiveEndpoint();
+      if (!url) return showToast('先にGASウェブアプリURLを設定してください');
+      try {
+        showToast('Googleドライブから取得中...');
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status === 'empty') return showToast('ドライブ上にバックアップファイルがありません');
+        if (Array.isArray(data.plants)) {
+          if (!confirm(`クラウド上のデータ（${data.plants.length}株）で現在の端末データを上書き復元しますか？`)) return;
+          appState.plants = data.plants;
+          if (data.coverImage !== undefined) appState.coverImage = data.coverImage;
+          await saveState();
+          applyCover();
+          renderGenres();
+          renderPlants();
+          showToast('クラウドからデータを復元しました');
+        } else {
+          showToast('データ形式が一致しません');
+        }
+      } catch (err) {
+        showToast('取得エラー（GASのアクセス権が「全員」か確認してください）');
+      }
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        app: 'BotanicaLog',
+        exportedAt: new Date().toISOString(),
+        plants: appState.plants,
+        coverImage: appState.coverImage,
+        syncConfig: appState.syncConfig
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `botanicalog_${todayStr()}.json`;
+      a.click();
+      showToast('JSONバックアップを書き出しました');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.plants)) throw new Error('無効なJSON形式');
+          if (!confirm(`${data.plants.length}株のデータを復元しますか？（現在のデータは上書きされます）`)) return;
+          appState.plants = data.plants;
+          if (data.coverImage !== undefined) appState.coverImage = data.coverImage;
+          if (data.syncConfig) appState.syncConfig = { ...appState.syncConfig, ...data.syncConfig };
+          await saveState();
+          applyCover();
+          loadCloudConfigUI();
+          renderGenres();
+          renderPlants();
+          showToast('JSONから復元完了しました');
+        } catch (err) {
+          showToast('復元失敗: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==========================================
+    // NAVIGATION TABS
+    // ==========================================
+    function switchTab(tabName) {
+      ['Collection', 'Care', 'Stats', 'Data'].forEach(name => {
+        document.getElementById('tab' + name).classList.toggle('hidden', name !== tabName);
+        const nav = document.getElementById('nav' + name);
+        nav.classList.toggle('text-[#C5A059]', name === tabName);
+        nav.classList.toggle('text-gray-500', name !== tabName);
+      });
+      if (tabName === 'Care') renderCareTab();
+      if (tabName === 'Stats') renderStatsTab();
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    (async function bootstrap() {
+      await initDB();
+      await loadState();
+      applyCover();
+      loadCloudConfigUI();
+      renderGenres();
+      renderPlants();
+    })();
+  </script>
+</body>
+</html>
